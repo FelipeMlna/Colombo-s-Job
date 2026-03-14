@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Blindness Simulator</title>
+    <!-- Include Inter font from Google Fonts for a modern design -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header and description -->
+        <header>
+            <h1>Color Blindness Simulator <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; display: inline-block; margin-bottom: 5px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></h1>
+            <p class="description">
+                Color blindness is a genetic condition that affects the ability to distinguish colors.
+                Discover how people with different types of color blindness see the world by uploading an image
+                and applying the filters below.
+            </p>
+        </header>
+
+        <!-- Information Section -->
+        <div class="info-section">
+            <h2>Understanding Color Blindness Types</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">Click on any card to see a
+                visual representation of the eye problem.</p>
+            <div class="info-grid">
+                <div class="info-card">
+                    <span class="info-icon">🔴</span>
+                    <h3>Protanopia</h3>
+                    <p>Individuals with Protanopia lack red cones. They have difficulty distinguishing between red and
+                        green colors, and red often appears much darker, sometimes even as black.</p>
+                    <div class="eye-image-container">
+                        <img src="https://b2412788.smushcdn.com/2412788/wp-content/uploads/2016/08/daltonismo.png?lossy=1&strip=1&webp=1"
+                            alt="Eye with Protanopia" class="eye-image">
+                    </div>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">🟢</span>
+                    <h3>Deuteranopia</h3>
+                    <p>The most common type of red-green color blindness. It occurs when green cones are missing. Like
+                        Protanopia, distinguishing red and green is challenging, but reds don't appear as dark.</p>
+                    <div class="eye-image-container">
+                        <img src="https://iristech.co/wp-content/uploads/2017/03/112-1259_IMG.jpg"
+                            alt="Eye with Deuteranopia" class="eye-image">
+                    </div>
+                </div>
+                <div class="info-card">
+                    <span class="info-icon">🔵</span>
+                    <h3>Tritanopia</h3>
+                    <p>A rare form of blue-yellow color blindness caused by a lack of blue cones. People with Tritanopia
+                        confuse blue with green, and yellow with violet or light grey.</p>
+                    <div class="eye-image-container">
+                        <img src="https://wiki-vision.com/wp-content/uploads/2021/05/DEF49_tritanopia.png"
+                            alt="Eye with Tritanopia" class="eye-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Image upload controls -->
+        <div class="upload-section">
+            <label for="image-upload" class="upload-btn">
+                <span>📸 Upload Image</span>
+                <input type="file" id="image-upload" accept="image/*">
+            </label>
+            <p id="file-name" class="file-name">No image selected</p>
+        </div>
+
+        <!-- Area where the image is displayed -->
+        <div class="image-container">
+            <div id="placeholder" class="placeholder">
+                <p>Upload an image to start</p>
+            </div>
+            <img id="preview-image" src="" alt="Preview" style="display: none;">
+        </div>
+
+        <!-- Color Detector Section (Hidden until image loads) -->
+        <div class="detector-section" id="detector-section" style="display: none;">
+            <h3>🔍 Color Detector</h3>
+            <p class="detector-hint">Hover your mouse over the image to detect colors. The system will read them out
+                loud.</p>
+            <div class="detector-panel">
+                <div class="color-swatch-wrapper">
+                    <div id="color-swatch" class="color-swatch"></div>
+                </div>
+                <div class="color-info">
+                    <p class="color-name">Color: <strong id="color-name-text">None</strong></p>
+                    <p class="color-hex">HEX: <span id="color-hex-text">#000000</span></p>
+                    <p class="color-rgb">RGB: <span id="color-rgb-text">rgb(0, 0, 0)</span></p>
+                </div>
+                <div class="audio-toggle">
+                    <label>
+                        <input type="checkbox" id="audio-enable" checked>
+                        🔊 Audio Feedback
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Color blindness filter controls -->
+        <div class="filters-section">
+            <h3>Select a filter:</h3>
+            <div class="button-group">
+                <button class="filter-btn active" data-filter="normal">Normal Vision</button>
+                <button class="filter-btn" data-filter="protanopia">Protanopia (No Red)</button>
+                <button class="filter-btn" data-filter="deuteranopia">Deuteranopia (No Green)</button>
+                <button class="filter-btn" data-filter="tritanopia">Tritanopia (No Blue)</button>
+            </div>
+            <p id="filter-description" class="filter-description">Viewing original colors.</p>
+        </div>
+    </div>
+
+    <!-- Hidden SVG filters to apply color blindness effects -->
+    <svg style="display: none;">
+        <defs>
+            <!-- Filter for Protanopia -->
+            <filter id="protanopia">
+                <feColorMatrix type="matrix" values="
+                    0.567, 0.433, 0,     0, 0
+                    0.558, 0.442, 0,     0, 0
+                    0,     0.242, 0.758, 0, 0
+                    0,     0,     0,     1, 0" />
+            </filter>
+            <!-- Filter for Deuteranopia -->
+            <filter id="deuteranopia">
+                <feColorMatrix type="matrix" values="
+                    0.625, 0.375, 0,   0, 0
+                    0.7,   0.3,   0,   0, 0
+                    0,     0.3,   0.7, 0, 0
+                    0,     0,     0,   1, 0" />
+            </filter>
+            <!-- Filter for Tritanopia -->
+            <filter id="tritanopia">
+                <feColorMatrix type="matrix" values="
+                    0.95, 0.05,  0,     0, 0
+                    0,    0.433, 0.567, 0, 0
+                    0,    0.475, 0.525, 0, 0
+                    0,    0,     0,     1, 0" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Connect the JavaScript logic file -->
+    <script src="script.js"></script>
+</body>
+
+</html>
