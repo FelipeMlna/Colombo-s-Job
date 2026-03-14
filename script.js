@@ -146,6 +146,27 @@ function getApproximateColorName(r, g, b) {
 let speechTimeout = null;
 let lastSpokenColor = "";
 
+// Safari and many mobile browsers require a direct user interaction (like a tap/click) 
+// to "unlock" the audio engine before it can speak programmatically on hover/drag.
+let audioUnlocked = false;
+
+function unlockAudio() {
+    if (!audioUnlocked) {
+        const silentUtterance = new SpeechSynthesisUtterance('');
+        silentUtterance.volume = 0; // Silent
+        window.speechSynthesis.speak(silentUtterance);
+        audioUnlocked = true;
+        
+        // Once unlocked, we don't need to listen for the first tap anymore
+        document.removeEventListener('touchstart', unlockAudio);
+        document.removeEventListener('click', unlockAudio);
+    }
+}
+// Listen for the very first interaction on the page to unlock the audio
+document.addEventListener('touchstart', unlockAudio);
+document.addEventListener('click', unlockAudio);
+
+
 function speakColor(colorName) {
     if (!audioEnable.checked) return;
     
@@ -158,8 +179,8 @@ function speakColor(colorName) {
     window.speechSynthesis.speak(utterance);
 }
 
-// Extract pixel color on hover
-previewImage.addEventListener('mousemove', function(e) {
+// Function to handle both mouse and touch coordinates
+function handleColorDetection(clientX, clientY) {
     if (!previewImage.naturalWidth) return; // Image not fully loaded yet
 
     const rect = previewImage.getBoundingClientRect();
@@ -181,10 +202,10 @@ previewImage.addEventListener('mousemove', function(e) {
     }
     
     // Get mouse coords relative to the *rendered* image
-    const mouseX = e.clientX - rect.left - offsetX;
-    const mouseY = e.clientY - rect.top - offsetY;
+    const mouseX = clientX - rect.left - offsetX;
+    const mouseY = clientY - rect.top - offsetY;
     
-    // Ensure mouse is hovering over the actual photo, not the empty letterbox area
+    // Ensure input is hovering over the actual photo, not the empty letterbox area
     if (mouseX >= 0 && mouseX <= renderWidth && mouseY >= 0 && mouseY <= renderHeight) {
         // Map hover coords to original natural image coords
         const x = Math.floor((mouseX / renderWidth) * previewImage.naturalWidth);
@@ -207,17 +228,35 @@ previewImage.addEventListener('mousemove', function(e) {
             colorHexText.textContent = hexValue;
             colorRgbText.textContent = `rgb(${r}, ${g}, ${b})`;
             
-            // Debounce speech: wait until mouse settles for half a second
+            // Debounce speech: wait until input settles
             clearTimeout(speechTimeout);
             speechTimeout = setTimeout(() => {
                 if (lastSpokenColor !== colorName) {
                     speakColor(colorName);
                     lastSpokenColor = colorName;
                 }
-            }, 600); // Wait 600ms before reading color aloud
+            }, 600);
 
         } catch (error) {
             console.error("Could not read pixel data due to CORS or Canvas limitations.");
         }
     }
+}
+
+// Extract pixel color on hover (Desktop)
+previewImage.addEventListener('mousemove', function(e) {
+    handleColorDetection(e.clientX, e.clientY);
+});
+
+// Extract pixel color on touch (Mobile)
+previewImage.addEventListener('touchmove', function(e) {
+    // Prevent default scrolling behavior when dragging on the image to select color
+    e.preventDefault(); 
+    const touch = e.touches[0];
+    handleColorDetection(touch.clientX, touch.clientY);
+}, { passive: false });
+
+previewImage.addEventListener('touchstart', function(e) {
+    const touch = e.touches[0];
+    handleColorDetection(touch.clientX, touch.clientY);
 });
